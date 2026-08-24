@@ -1,0 +1,6 @@
+{
+  "name": "Suivi des Projets de la Vie Scolaire",
+  "description": "Outil de pilotage et de suivi de progression des projets de la vie scolaire avec calcul automatique des taux d'avancement, indicateurs SMART et synchronisation Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

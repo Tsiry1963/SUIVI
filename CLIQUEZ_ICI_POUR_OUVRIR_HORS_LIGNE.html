@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Lycée La Clairefontaine — Suivi Vie Scolaire (Application Hors Ligne)</title>
+  <style>
+    :root {
+      --primary: #0F2C59;
+      --primary-light: #1E3E62;
+      --primary-dark: #0B192C;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --emerald: #059669;
+      --emerald-light: #D1FAE5;
+      --rose: #E11D48;
+      --rose-light: #FFE4E6;
+      --slate-50: #F8FAFC;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-300: #CBD5E1;
+      --slate-500: #64748B;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1E293B;
+      --slate-900: #0F172A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--slate-100); color: var(--slate-900); padding-bottom: 50px; line-height: 1.5; }
+    
+    header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 60%, var(--primary-dark) 100%); color: white; padding: 16px 24px; box-shadow: 0 4px 16px rgba(15,44,89,0.15); position: sticky; top: 0; z-index: 50; }
+    .header-content { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .brand-section { display: flex; align-items: center; gap: 14px; }
+    .logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #D97706, #F59E0B); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: #0F2C59; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    
+    .school-title { font-size: 11px; font-weight: 700; text-transform: uppercase; tracking: 0.05em; color: #FCD34D; display: flex; align-items: center; gap: 6px; }
+    .app-title { font-size: 18px; font-weight: 900; color: white; }
+    .app-subtitle { font-size: 11px; color: #CBD5E1; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { background: white; color: var(--slate-800); border: 1px solid var(--slate-300); padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; user-select: none; }
+    .btn:hover { background: var(--slate-50); border-color: var(--slate-400); }
+    .btn-primary { background: #D97706; color: white; border: none; }
+    .btn-primary:hover { background: #B45309; }
+
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+
+    /* Stats Grid */
+    .stats-card { background: white; border-radius: 16px; border: 1px solid var(--slate-200); padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .stat-item { border-left: 4px solid var(--primary); padding-left: 12px; }
+    .stat-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--slate-500); }
+    .stat-value { font-size: 24px; font-weight: 900; color: var(--primary); margin-top: 2px; }
+    .stat-sub { font-size: 11px; color: var(--slate-600); }
+
+    /* Filters bar */
+    .filter-bar { background: white; border-radius: 12px; border: 1px solid var(--slate-200); padding: 12px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .search-input { border: 1px solid var(--slate-300); border-radius: 8px; padding: 8px 12px; font-size: 13px; min-width: 260px; outline: none; }
+    .search-input:focus { border-color: var(--primary); }
+
+    /* Project Cards */
+    .project-card { background: white; border-radius: 14px; border: 1px solid var(--slate-200); margin-bottom: 18px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.03); transition: border-color 0.2s; }
+    .project-header { background: #FAFBFD; padding: 16px 20px; border-bottom: 1px solid var(--slate-200); display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .project-discipline { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--primary); background: #EEF2F6; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
+    .project-title { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .project-meta { font-size: 12px; color: var(--slate-600); margin-top: 3px; }
+    
+    .rate-badge { font-size: 18px; font-weight: 900; color: var(--primary); text-align: right; }
+    .rate-sub { font-size: 10px; color: var(--slate-500); }
+
+    .project-content { padding: 16px 20px; }
+    .progress-bar-container { background: var(--slate-200); height: 8px; border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #D97706, #059669); transition: width 0.3s ease; }
+
+    .smart-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #92400E; margin-bottom: 14px; }
+    .smart-label { font-weight: 800; text-transform: uppercase; font-size: 10px; color: #B45309; display: block; margin-bottom: 2px; }
+
+    .activities-list { display: flex; flex-direction: column; gap: 8px; }
+    .activity-row { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .activity-title { font-size: 13px; font-weight: 700; color: var(--slate-800); }
+    
+    .status-btn { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; cursor: pointer; user-select: none; border: none; transition: transform 0.1s; }
+    .status-btn:active { transform: scale(0.96); }
+    .status-realisee { background: var(--emerald-light); color: var(--emerald); border: 1px solid #A7F3D0; }
+    .status-en_cours { background: var(--amber-light); color: var(--amber); border: 1px solid #FDE68A; }
+    .status-non_commencee { background: var(--slate-200); color: var(--slate-600); border: 1px solid var(--slate-300); }
+
+    .sub-activities { margin-left: 20px; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .sub-activity-row { background: white; border-left: 3px solid #D97706; border-top: 1px solid var(--slate-200); border-right: 1px solid var(--slate-200); border-bottom: 1px solid var(--slate-200); border-radius: 4px; padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    @media print {
+      header, .filter-bar, .header-actions { display: none !important; }
+      body { background: white; padding: 0; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .project-card { page-break-inside: avoid; border: 1px solid #000; margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="brand-section">
+        <div class="logo-badge">LC</div>
+        <div>
+          <div class="school-title">Lycée Français La Clairefontaine — Fort-Dauphin</div>
+          <div class="app-title">Suivi de Progression — Vie Scolaire (2026-2027)</div>
+          <div class="app-subtitle">Version 100% Autonome &amp; Fonctionnelle Hors Ligne</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" onclick="window.print()">Imprimer la Fiche</button>
+        <button class="btn btn-primary" onclick="resetDefaults()">Réinitialiser</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-card">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-title">Taux de Progression Global</div>
+          <div class="stat-value" id="globalRate">0%</div>
+          <div class="stat-sub">Calcul : Activités réalisées ÷ Total</div>
+        </div>
+        <div class="stat-item" style="border-left-color: var(--emerald);">
+          <div class="stat-title">Activités Réalisées</div>
+          <div class="stat-value" id="activitiesCount" style="color: var(--emerald);">0 / 0</div>
+          <div class="stat-sub" id="inProgressCount">0 en cours</div>
+        </div>
+        <div class="stat-item" style="border-left-color: var(--amber);">
+          <div class="stat-title">Projets Vie Scolaire</div>
+          <div class="stat-value" id="projectsCount" style="color: var(--amber);">0</div>
+          <div class="stat-sub">Conforme (≥ 3 projets)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un projet, pilote ou discipline..." oninput="render()" />
+      <div style="font-size: 12px; color: var(--slate-600);">
+        Cliquez sur un statut pour le faire basculer (<em>Non commencée → En cours → Réalisée</em>).
+      </div>
+    </div>
+
+    <div id="projectsList"></div>
+  </div>
+
+  <script>
+    const INITIAL_PROJECTS = [
+      {
+        id: "p1",
+        numero: 1,
+        discipline: "Vie Scolaire",
+        intitule: "Intégration et Accueil des Nouveaux Élèves (6e & Seconde)",
+        pilote: "CPE / Équipe Vie Scolaire",
+        objectifsGeneraux: "Faciliter l'adaptation des nouveaux élèves au rythme du collège et du lycée.",
+        objectifsSMART: "100% des élèves de 6e et 2nde accueillis lors du parcours d'intégration d'ici le 15 septembre 2026.",
+        parcours: "Parcours Citoyen",
+        niveauxCibles: ["6ème", "2nde"],
+        calendrier: "Septembre 2026",
+        activites: [
+          { id: "p1-a1", titre: "Mise en place de la journée d'accueil et visite de l'établissement", status: "realisee", sousActivites: [] },
+          { id: "p1-a2", titre: "Livret d'accueil élève et distribution du règlement intérieur expliqué", status: "en_cours", sousActivites: [] },
+          { id: "p1-a3", titre: "Parrainage élèves anciens / nouveaux et bilan à S+3", status: "non_commencee", sousActivites: [] }
+        ]
+      },
+      {
+        id: "p2",
+        numero: 2,
+        discipline: "Vie Scolaire",
+        intitule: "Climat Scolaire et Prévention du Harcèlement (pHARe)",
+        pilote: "CPE & Équipe Ressource",
+        objectifsGeneraux: "Garantir un climat d'apprentissage serein, sécurisant et bienveillant pour chaque élève.",
+        objectifsSMART: "Former 100% des délégués et ambassadeurs pHARe avant fin novembre 2026.",
+        parcours: "Parcours Santé & Citoyen",
+        niveauxCibles: ["Tous niveaux"],
+        calendrier: "Année scolaire 2026-2027",
+        activites: [
+          { id: "p2-a1", titre: "Constitution de l'équipe ressource pHARe et formation continue", status: "realisee", sousActivites: [] },
+          { id: "p2-a2", titre: "Élection et formation des ambassadeurs collégiens et lycéens", status: "en_cours", sousActivites: [] },
+          { id: "p2-a3", titre: "Organisation de la journée nationale de lutte contre le harcèlement", status: "non_commencee", sousActivites: [] }
+        ]
+      },
+      {
+        id: "p3",
+        numero: 3,
+        discipline: "Vie Scolaire",
+        intitule: "Formation des Délégués et Instances de Démocratie Scolaire (CVC / CVL)",
+        pilote: "CPE / Vie Scolaire",
+        objectifsGeneraux: "Développer l'engagement citoyen et la responsabilisation des élèves dans la vie de l'établissement.",
+        objectifsSMART: "100% des délégués formés et 3 séances plénières CVC/CVL tenues par trimestre.",
+        parcours: "Parcours Citoyen",
+        niveauxCibles: ["Collège", "Lycée"],
+        calendrier: "Octobre 2026 - Juin 2027",
+        activites: [
+          { id: "p3-a1", titre: "Élections des délégués de classe et représentants CVC/CVL", status: "realisee", sousActivites: [] },
+          { id: "p3-a2", titre: "Journée de formation au rôle de délégué et animation de réunions", status: "realisee", sousActivites: [] },
+          { id: "p3-a3", titre: "Mise en place de boîtes à idées et commissions de projets élèves", status: "en_cours", sousActivites: [] }
+        ]
+      },
+      {
+        id: "p4",
+        numero: 4,
+        discipline: "Vie Scolaire",
+        intitule: "Suivi de l'Assiduité, Ponctualité et Prévention du Décrochage",
+        pilote: "CPE / AED / Professeurs Principaux",
+        objectifsGeneraux: "Réduire les retards et les absences non justifiées par un suivi réactif.",
+        objectifsSMART: "Contact avec la famille sous 24h pour toute absence non justifiée.",
+        parcours: "Parcours Citoyen",
+        niveauxCibles: ["Tous niveaux"],
+        calendrier: "Quotidien / Annuel",
+        activites: [
+          { id: "p4-a1", titre: "Mise en place du protocole informatisé d'appel en temps réel", status: "realisee", sousActivites: [] },
+          { id: "p4-a2", titre: "Commission de suivi hebdomadaire des élèves à assiduité fragile", status: "en_cours", sousActivites: [] },
+          { id: "p4-a3", titre: "Entretiens de remobilisation avec les parents et l'élève", status: "non_commencee", sousActivites: [] }
+        ]
+      }
+    ];
+
+    let projects = [];
+
+    function loadState() {
+      try {
+        const stored = localStorage.getItem('clairefontaine_vs_data');
+        if (stored) {
+          projects = JSON.parse(stored);
+        } else {
+          projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+        }
+      } catch (e) {
+        projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('clairefontaine_vs_data', JSON.stringify(projects));
+      } catch (e) {}
+      render();
+    }
+
+    function resetDefaults() {
+      if (confirm('Voulez-vous réinitialiser tous les projets aux valeurs par défaut ?')) {
+        projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+        saveState();
+      }
+    }
+
+    function toggleStatus(projIndex, actIndex, subIndex = null) {
+      const order = ['non_commencee', 'en_cours', 'realisee'];
+      if (subIndex !== null) {
+        const sub = projects[projIndex].activites[actIndex].sousActivites[subIndex];
+        const next = order[(order.indexOf(sub.status) + 1) % order.length];
+        sub.status = next;
+      } else {
+        const act = projects[projIndex].activites[actIndex];
+        const next = order[(order.indexOf(act.status) + 1) % order.length];
+        act.status = next;
+      }
+      saveState();
+    }
+
+    function render() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const listEl = document.getElementById('projectsList');
+      listEl.innerHTML = '';
+
+      let totalActivities = 0;
+      let realizedActivities = 0;
+      let inProgressActivities = 0;
+
+      projects.forEach((proj, pIdx) => {
+        let pTotal = proj.activites.length;
+        let pDone = 0;
+
+        proj.activites.forEach(act => {
+          totalActivities++;
+          if (act.status === 'realisee') {
+            realizedActivities++;
+            pDone++;
+          } else if (act.status === 'en_cours') {
+            inProgressActivities++;
+          }
+        });
+
+        const rate = pTotal > 0 ? Math.round((pDone / pTotal) * 100) : 0;
+
+        // Filter
+        const matchesSearch = !search || 
+          proj.intitule.toLowerCase().includes(search) || 
+          proj.pilote.toLowerCase().includes(search) || 
+          proj.discipline.toLowerCase().includes(search);
+
+        if (!matchesSearch) return;
+
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `
+          <div class="project-header">
+            <div>
+              <span class="project-discipline">${proj.discipline} • ${proj.parcours || 'Général'}</span>
+              <h3 class="project-title">${proj.numero ? proj.numero + '. ' : ''}${proj.intitule}</h3>
+              <div class="project-meta">Pilote : <strong>${proj.pilote}</strong> | Calendrier : <strong>${proj.calendrier}</strong></div>
+            </div>
+            <div>
+              <div class="rate-badge" style="color: ${rate === 100 ? 'var(--emerald)' : 'var(--primary)'};">${rate}%</div>
+              <div class="rate-sub">${pDone} / ${pTotal} activité(s)</div>
+            </div>
+          </div>
+
+          <div class="project-content">
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: ${rate}%;"></div>
+            </div>
+
+            ${proj.objectifsSMART ? `
+              <div class="smart-box">
+                <span class="smart-label">Cible SMART &amp; KPI :</span>
+                ${proj.objectifsSMART}
+              </div>
+            ` : ''}
+
+            <div class="activities-list">
+              ${proj.activites.map((act, aIdx) => `
+                <div class="activity-row">
+                  <div class="activity-title">${act.titre}</div>
+                  <button class="status-btn status-${act.status}" onclick="toggleStatus(${pIdx}, ${aIdx})">
+                    ${act.status === 'realisee' ? '✓ Réalisée' : act.status === 'en_cours' ? '⏳ En cours' : '○ Non commencée'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      const globalRate = totalActivities > 0 ? Math.round((realizedActivities / totalActivities) * 100) : 0;
+      document.getElementById('globalRate').textContent = globalRate + '%';
+      document.getElementById('activitiesCount').textContent = realizedActivities + ' / ' + totalActivities;
+      document.getElementById('inProgressCount').textContent = inProgressActivities + ' en cours';
+      document.getElementById('projectsCount').textContent = projects.length;
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
